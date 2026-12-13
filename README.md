@@ -1,129 +1,111 @@
-# Satellite-Based Crop Health Analysis and Wheat Yield Prediction
-
-A geospatial and machine-learning project exploring satellite-derived vegetation health and historical wheat-yield data in **Karnal, Haryana, India**.
+# Satellite-Based Crop Health and Wheat Yield Analysis
 
 ## Project Overview
+This project explores the use of Sentinel-2 satellite imagery, vegetation indices, and weather data to analyse wheat vegetation health and compare wheat yield prediction models across districts in Haryana, India.
 
-This project combines Sentinel-2 satellite imagery, NDVI analysis and historical agricultural statistics to investigate crop-health monitoring and wheat-yield prediction.
-
-It uses Google Earth Engine for satellite image processing and Python for data analysis and machine learning.
+The main objective is to investigate whether satellite-derived vegetation information (NDVI) adds predictive value beyond conventional features such as weather conditions and previous-year crop yield.
 
 ## Objectives
+- Extract vegetation information from Sentinel-2 satellite imagery using Google Earth Engine.
+- Calculate NDVI (Normalized Difference Vegetation Index) for wheat-growing seasons.
+- Classify district-level vegetation conditions using NDVI thresholds.
+- Combine satellite data with historical wheat production and weather records.
+- Compare a conventional yield model against a model that also incorporates satellite-derived NDVI.
 
-- Analyse historical wheat-yield trends.
-- Retrieve and process Sentinel-2 satellite imagery.
-- Calculate the Normalized Difference Vegetation Index (NDVI).
-- Develop machine-learning models for wheat-yield prediction.
-- Evaluate model performance and identify limitations.
+## Data Sources
+- **Satellite imagery:** Sentinel-2 Surface Reflectance Harmonized, accessed through Google Earth Engine.
+- **Agricultural data:** Historical district-level crop production and yield records for Haryana.
+- **Weather data:** Historical ERA5 weather data accessed through Open-Meteo.
 
-## Technologies Used
+## Methodology
 
+### 1. Agricultural Data Preparation
+Historical wheat production records were filtered for Haryana and cleaned. District-level yield, cultivated area, and previous-year yield were used to prepare the modelling dataset.
+
+### 2. Satellite Image Processing
+Sentinel-2 imagery was processed in Google Earth Engine. Cloud and shadow-affected pixels were filtered using the Scene Classification Layer (SCL).
+
+NDVI was calculated using:
+
+NDVI = (NIR - Red) / (NIR + Red)
+
+For Sentinel-2, the NIR and Red bands correspond to B8 and B4 respectively.
+
+Seasonal median NDVI composites were generated for the wheat-growing seasons, and mean NDVI was extracted for district boundaries.
+
+### 3. Vegetation Health Classification
+District-level NDVI values were grouped into broad vegetation-condition categories:
+
+- Low: NDVI below 0.2
+- Moderate: NDVI from 0.2 to below 0.4
+- Healthy: NDVI from 0.4 to below 0.6
+- High: NDVI of 0.6 or above
+
+These are exploratory thresholds and are not independently validated wheat-health classifications.
+
+### 4. Weather and Yield Features
+Historical weather variables included:
+- Mean temperature
+- Maximum temperature
+- Minimum temperature
+- Total precipitation
+
+Previous-year wheat yield and cultivated area were also included as model features.
+
+### 5. Model Comparison
+Two Ridge Regression models were compared:
+
+**Baseline model**
+- Crop year
+- District
+- Cultivated area
+- Previous-year yield
+- Weather variables
+
+**Satellite-enhanced model**
+- All baseline features
+- Mean seasonal NDVI
+
+The comparison used a chronological split:
+- Training: 2017–2018
+- Testing: 2019
+
+## Results
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Weather + Previous Yield | 0.3660 | 0.3996 | -1.0285 |
+| Weather + Previous Yield + NDVI | 0.3659 | 0.3995 | -1.0280 |
+
+Adding NDVI produced a very small improvement in MAE and RMSE. However, both models had negative R² scores, indicating weak predictive performance on the test data.
+
+The results do not establish that satellite imagery substantially improves wheat-yield prediction. They suggest that further data collection and model development are needed.
+
+## Project Outputs
+- Sentinel-2 NDVI map for Karnal.
+- Haryana district-level vegetation health analysis.
+- Vegetation health summary.
+- NDVI and wheat-yield comparison.
+- Actual versus predicted wheat-yield visualisation.
+- Final model comparison and prediction datasets.
+
+## Limitations
+- Satellite NDVI coverage was available for only 2017–2019 in the final joined dataset.
+- The final modelling dataset contained 51 district-year observations across 17 districts.
+- District-level NDVI is not specific to wheat fields and may include other land-cover types.
+- Weather data was obtained using representative district coordinates rather than spatial averages across each district.
+- The small dataset limits the reliability and generalisability of the model results.
+- The vegetation-condition thresholds are exploratory.
+
+## Tools and Technologies
 - Python
 - Google Colab
 - Google Earth Engine
 - Sentinel-2
 - Pandas and NumPy
-- Matplotlib and Seaborn
-- Rasterio
 - Scikit-learn
-
-## Data Sources
-
-**Agricultural data:** Crop Production Statistics India dataset, obtained from Kaggle.
-
-**Satellite data:** Sentinel-2 Surface Reflectance imagery using the COPERNICUS/S2_SR_HARMONIZED collection in Google Earth Engine.
-
-## Methodology
-
-### 1. Historical Agricultural Data Analysis
-
-The agricultural dataset was cleaned and filtered to analyse wheat production in Haryana.
-
-- Karnal dataset: 23 annual observations (1997–2019).
-- Haryana dataset: 467 observations across 22 districts.
-- Training period: 1997–2014.
-- Testing period: 2015–2019.
-
-### 2. Satellite Image Processing
-
-Sentinel-2 imagery was collected for Karnal from November 2018 to April 2019.
-
-Cloud-filtered imagery was combined into a median composite, and NDVI was calculated using:
-
-\[
-NDVI = \frac{NIR-Red}{NIR+Red}
-\]
-
-### 3. Vegetation Health Analysis
-
-The resulting district-wide NDVI image was exported and processed in Python.
-
-The average NDVI was approximately **0.6259**.
-
-### 4. Machine-Learning Models
-
-Three approaches were evaluated:
-
-- Simple mean baseline
-- Random Forest Regression
-- Linear Regression
-
-Input features included crop year, district and cultivated area. Production was excluded to avoid target leakage.
-
-## Results
-
-### Karnal Wheat Case Study — 2019
-
-| Parameter | Value |
-|---|---:|
-| Cultivated area | 178,400 |
-| Production | 864,500 |
-| Wheat yield | 4.85 |
-| Average district-wide NDVI | 0.6259 |
-
-### Model Performance
-
-| Model | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Simple baseline | 0.5884 | 0.6738 | -1.6384 |
-| Random Forest | 0.8508 | 0.9231 | -3.9512 |
-| Linear Regression | 0.2989 | 0.3794 | 0.1635 |
-
-Linear Regression performed best among the tested approaches, although its predictive performance remained limited.
-
-## Visualisations
-
-### Karnal NDVI Map (2019)
-
-![Karnal NDVI Map](Karnal_NDVI_Map.png)
-
-### Actual vs Predicted Wheat Yield
-
-![Actual vs Predicted Wheat Yield](Actual_vs_Predicted_Wheat_Yield.png)
-
-## Limitations
-
-- The Karnal-only historical dataset is relatively small.
-- The NDVI image represents district-wide vegetation, not exclusively wheat fields.
-- Historical NDVI data was not available for every district and year.
-- NDVI was analysed separately and was not used as a feature in the trained yield-prediction models.
-- Weather and soil variables were not incorporated.
-- The models require further validation and improvement.
-
-## Future Improvements
-
-- Incorporate multi-year satellite observations.
-- Identify wheat-specific cultivated areas.
-- Integrate rainfall, temperature and soil information.
-- Explore additional machine-learning algorithms.
-- Investigate satellite-assisted yield prediction using matched historical observations.
+- Matplotlib
+- Open-Meteo API
 
 ## Conclusion
-
-This project demonstrates a geospatial agricultural analysis workflow combining satellite imagery, vegetation-index calculation, historical agricultural data and machine-learning evaluation.
-
-It provides a foundation for further exploration of satellite-assisted crop monitoring and agricultural yield estimation.
-
----
-
-**Project status:** Prototype completed; further model development and validation required.
+This project demonstrates an exploratory geospatial machine-learning workflow combining satellite-derived vegetation indices, historical agricultural records, and weather data. Although NDVI was successfully integrated into the yield modelling pipeline, its improvement over the baseline model was negligible. The findings highlight the importance of better spatial alignment, larger datasets, and field-level crop information for more reliable agricultural predictions.
